@@ -142,3 +142,10 @@ body {
   background: linear-gradient(transparent, rgba(10, 25, 47, 0.92));
   padding-top: 28px !important;
 }
+
+.loader-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: var(--navy);
+  z-index: 9999;
+}
