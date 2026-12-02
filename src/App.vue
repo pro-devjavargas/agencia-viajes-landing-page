@@ -18,19 +18,19 @@ const {
     cargandoInicial,
     errorCarga,
   	enviarRegistro,
-  	nuevoRegistro
+  	nuevoRegistro,
+	disabledForm
 } = useApp()
 </script>
 
 <template>
+	
 	<div v-if="cargandoInicial" class="loader-overlay d-flex flex-column align-items-center justify-content-center text-white">
 	  	<div class="spinner-border text-gold mb-3" role="status" style="width: 3.2rem; height: 3.2rem;">
-	  	  	<span class="visually-hidden">Cargando...</span>
+	  	  	<span class="visually-hidden" v-html="'Cargando...'"/>
 	  	</div>
-	  	<p class="fw-semibold small text-uppercase ls-wide text-gold mb-1">
-	  	  	Cargando presentación...
-	  	</p>
-	  	<span class="small text-light opacity-75">Preparando la información del evento</span>
+	  	<p class="fw-semibold small text-uppercase ls-wide text-gold mb-1" v-html="'Cargando presentación...'"/>
+	  	<span class="small text-light opacity-75" v-html="'Preparando la información del evento'"/>
 	</div>
 
 	<div v-else-if="errorCarga" class="min-vh-100 d-flex align-items-center justify-content-center bg-light p-4">
@@ -54,9 +54,7 @@ const {
     	  	  	  	  	<small class="text-gold fw-normal d-none d-md-inline">| EVENTO PRESENCIAL</small>
     	  	  	  	</span>
     	  	  	</a>
-    	  	  	<a v-if="!estaCerrado" href="#registro" class="btn btn-outline-light btn-sm px-3 fw-semibold">
-    	  	  	  	Asegurar Acceso
-    	  	  	</a>
+    	  	  	<a v-if="!estaCerrado" href="#registro" class="btn btn-outline-light btn-sm px-3 fw-semibold" v-html="'Asegurar Acceso'"/>
     	  	</div>
     	</nav>
 
@@ -69,27 +67,17 @@ const {
     	  	    	  	  	<i class="fa-solid fa-sparkles me-1"></i> {{ evento.top_label }}
     	  	    	  	</span>
 
-    	  	    	  	<h1 class="font-serif display-5 fw-bold mb-2">
-    	  	    	  	  	{{ evento.title }}
-    	  	    	  	</h1>
-    	  	    	  	<p class="text-gold fw-semibold text-uppercase small ls-wide mb-3">
-    	  	    	  	  	{{ evento.objetive_message }}
-    	  	    	  	</p>
+    	  	    	  	<h1 class="font-serif display-5 fw-bold mb-2" v-html="evento.title"/>
+    	  	    	  	<p class="text-gold fw-semibold text-uppercase small ls-wide mb-3" v-html="evento.objetive_message"/>
+    	  	    	  	<p class="fs-5 fw-medium text-white mb-3" v-html="evento.prime_description"/>
+    	  	    	  	<p class="text-light opacity-75 mb-4" v-html="evento.description"/>
 
-    	  	    	  	<p class="fs-5 fw-medium text-white mb-3">
-    	  	    	  	  	{{ evento.prime_description }}
-    	  	    	  	</p>
-
-    	  	    	  	<p class="text-light opacity-75 mb-4">
-    	  	    	  	  	{{ evento.description }}
-    	  	    	  	</p>
-
-    	  	    	  	<div class="logistics-box rounded-3 p-4 mb-4">
+    	  	    	  	<div v-if="!estaCerrado" class="logistics-box rounded-3 p-4 mb-4">
     	  	    	  	  	<div class="d-flex align-items-start gap-3 mb-3">
     	  	    	  	  	  	<i class="fa-regular fa-calendar-days text-gold fs-5 mt-1"></i>
     	  	    	  	  	  	<div>
     	  	    	  	  	  	  	<small class="text-uppercase text-light opacity-50 d-block fw-semibold">Fecha del Evento</small>
-    	  	    	  	  	  	  	<span class="fw-semibold fs-6">{{ evento.text_date }}</span>
+    	  	    	  	  	  	  	<span class="fw-semibold fs-6" v-html="evento.text_date"/>
     	  	    	  	  	  	</div>
     	  	    	  	  	</div>
 						
@@ -97,7 +85,7 @@ const {
     	  	    	  	  	  	<i class="fa-regular fa-clock text-gold fs-5 mt-1"></i>
     	  	    	  	  	  	<div>
     	  	    	  	  	  	  	<small class="text-uppercase text-light opacity-50 d-block fw-semibold">Hora de Inicio</small>
-    	  	    	  	  	  	  	<span class="fw-semibold fs-6">{{ evento.text_hour }}</span>
+    	  	    	  	  	  	  	<span class="fw-semibold fs-6" v-html="evento.text_hour"/>
     	  	    	  	  	  	</div>
     	  	    	  	  	</div>
 						
@@ -105,14 +93,15 @@ const {
     	  	    	  	  	  	<i class="fa-solid fa-location-dot text-gold fs-5 mt-1"></i>
     	  	    	  	  	  	<div>
     	  	    	  	  	  	  	<small class="text-uppercase text-light opacity-50 d-block fw-semibold">Lugar de Encuentro</small>
-    	  	    	  	  	  	  	<span class="fw-semibold fs-6 d-block">{{ evento.place }}</span>
+    	  	    	  	  	  	  	<span class="fw-semibold fs-6 d-block" v-html="evento.place"/>
     	  	    	  	  	  	  	<a
     	  	    	  	  	  	  	  	:href="evento.url_map"
     	  	    	  	  	  	  	  	target="_blank"
     	  	    	  	  	  	  	  	rel="noopener"
     	  	    	  	  	  	  	  	class="link-gold small text-decoration-none mt-1 d-inline-block"
     	  	    	  	  	  	  	>
-    	  	    	  	  	  	  	  	Ver ubicación en mapa <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i>
+    	  	    	  	  	  	  	  	Ver ubicación en mapa
+										<i class="fa-solid fa-arrow-up-right-from-square ms-1"/>
     	  	    	  	  	  	  	</a>
     	  	    	  	  	  	</div>
     	  	    	  	  	</div>
@@ -158,7 +147,7 @@ const {
     	  	    	      		  	</div>
     	  	    	      		  	<h4 class="fw-bold text-navy">¡Acceso Presencial Confirmado!</h4>
     	  	    	      		  	<p class="small text-secondary mb-3">
-    	  	    	      		  	  	Gracias, <strong class="text-dark">{{ form.nombre }}</strong>. Tus datos ya quedaron registrados en nuestro sistema para la presentación.
+    	  	    	      		  	  	Gracias, <strong class="text-dark">{{ form.name }}</strong>. Tus datos ya quedaron registrados en nuestro sistema para la presentación.
     	  	    	      		  	</p>
     	  	    	      		  	<div class="alert alert-light border text-start small text-muted mb-4">
     	  	    	      		  	  	<i class="fa-solid fa-circle-info text-navy me-1"></i>
@@ -187,11 +176,29 @@ const {
     	  	    	        		  	  	</label>
     	  	    	        		  	  	<input
     	  	    	        		  	  	  	id="nombre"
-    	  	    	        		  	  	  	v-model.trim="form.nombre"
+    	  	    	        		  	  	  	v-model.trim="form.name"
     	  	    	        		  	  	  	type="text"
     	  	    	        		  	  	  	class="form-control"
-    	  	    	        		  	  	  	placeholder="Ej. Carlos Mendoza"
+    	  	    	        		  	  	  	placeholder="Ej. John Doe"
+												:maxlength="50"
     	  	    	        		  	  	  	required
+												:disabled="disabledForm"
+    	  	    	        		  	  	/>
+    	  	    	        		  	</div>
+
+    	  	    	        		  	<div class="mb-3">
+    	  	    	        		  	  	<label for="email" class="form-label fw-semibold small">
+    	  	    	        		  	    	Email <span class="text-danger">*</span>
+    	  	    	        		  	  	</label>
+    	  	    	        		  	  	<input
+    	  	    	        		  	  	  	id="email"
+    	  	    	        		  	  	  	v-model.trim="form.email"
+    	  	    	        		  	  	  	type="email"
+    	  	    	        		  	  	  	class="form-control"
+    	  	    	        		  	  	  	placeholder="Ej. john.doe@example.com"
+												:maxlength="50"
+    	  	    	        		  	  	  	required
+												:disabled="disabledForm"
     	  	    	        		  	  	/>
     	  	    	        		  	</div>
 
@@ -205,8 +212,10 @@ const {
 										  	  	  	id="codigo_operadora"
 										  	  	  	class="form-select"
 										  	  	  	style="max-width: 110px;"
+    	  	    	        		  	  	  		v-model.trim="form.phone_number_operator_id"
 										  	  	  	aria-label="Código de operadora"
 										  	  	  	required
+													:disabled="disabledForm"
 										  	  	>
 										  	  	  	<option value="" selected disabled>Cód.</option>
     	  	    	        		  	  	  		<option v-for="(code, i) in operadoras" :key="i" :value="code.id">
@@ -218,22 +227,26 @@ const {
 										  	  	  	id="whatsapp"
 										  	  	  	type="tel"
 										  	  	  	class="form-control"
-										  	  	  	placeholder="Ej. 000 0000"
+										  	  	  	placeholder="Ej. 555 6677"
+    	  	    	        		  	  	  		v-model.trim="form.phone_number"
+													:minlength="7"
 													:maxlength="7"
 										  	  	  	required
+													:disabled="disabledForm"
 										  	  	/>
 										  	</div>
 										</div>
 									
     	  	    	        		  	<div class="mb-3">
-    	  	    	        		  	  	<label for="lider_invitador" class="form-label fw-semibold small">
+    	  	    	        		  	  	<label for="agent_id" class="form-label fw-semibold small">
     	  	    	        		  	  	  	¿Quién te invitó a esta presentación? <span class="text-danger">*</span>
     	  	    	        		  	  	</label>
     	  	    	        		  	  	<select
-    	  	    	        		  	  	  	id="lider_invitador"
-    	  	    	        		  	  	  	v-model="form.lider_invitador"
+    	  	    	        		  	  	  	id="agent_id"
+    	  	    	        		  	  	  	v-model="form.agent_id"
     	  	    	        		  	  	  	class="form-select"
     	  	    	        		  	  	  	required
+												:disabled="disabledForm"
     	  	    	        		  	  	>
     	  	    	        		  	  	  	<option value="" disabled>Selecciona una opción...</option>
     	  	    	        		  	  	  	<option v-for="(lider, i) in ejecutivos" :key="i" :value="lider.id">
@@ -243,19 +256,20 @@ const {
     	  	    	        		  	  	</select>
     	  	    	        		  	</div>
 									
-    	  	    	        		  	<div v-if="form.lider_invitador === 'Otro'" class="mb-3">
-    	  	    	        		  	  	<label for="otro_lider" class="form-label fw-semibold small">
+    	  	    	        		  	<!-- <div v-if="form.agent_id === 'Otro'" class="mb-3">
+    	  	    	        		  	  	<label for="agent_name" class="form-label fw-semibold small">
     	  	    	        		  	  	  	Si te invitó otro líder, menciona su nombre <span class="text-danger">*</span>
     	  	    	        		  	  	</label>
     	  	    	        		  	  	<input
-    	  	    	        		  	  	  	id="otro_lider"
-    	  	    	        		  	  	  	v-model.trim="form.otro_lider"
+    	  	    	        		  	  	  	id="agent_name"
+    	  	    	        		  	  	  	v-model.trim="form.agent_name"
     	  	    	        		  	  	  	type="text"
     	  	    	        		  	  	  	class="form-control"
     	  	    	        		  	  	  	placeholder="Escribe el nombre del líder que te invitó"
     	  	    	        		  	  	  	required
+												:disabled="disabledForm"
     	  	    	        		  	  	/>
-    	  	    	        		  	</div>
+    	  	    	        		  	</div> -->
 									
     	  	    	        		  	<div class="mb-4">
     	  	    	        		  	  	<label class="form-label fw-semibold small d-block mb-2">
@@ -275,6 +289,7 @@ const {
     	  	    	        		  	  	  	  	  	class="form-check-input mt-1 flex-shrink-0"
     	  	    	        		  	  	  	  	  	type="checkbox"
     	  	    	        		  	  	  	  	  	:value="preferencia.id"
+														:disabled="disabledForm"
     	  	    	        		  	  	  	  	/>
     	  	    	        		  	  	  	  	<span class="small">
     	  	    	        		  	  	  	  	  	<!-- <i :class="[preferencia.icono, 'text-navy me-1']"></i> -->

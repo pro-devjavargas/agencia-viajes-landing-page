@@ -4,11 +4,13 @@ import { useApi } from './useApi'
 export function useApp() {
     const { get, post } = useApi()
 
+    const getApiUrl = ref('/api/visitor/landing-page')
+    const postApiUrl = ref('/api/visitor/register')
     const cargandoInicial = ref(true)
+    const disabledForm = ref(false)
     const errorCarga = ref('')
-
     const evento = ref({})
-    const imagen_hero = ref('https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&w=1920&q=80')
+    const imagenHero = ref('https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&w=1920&q=80')
     const operadoras = ref([])
     const ejecutivos = ref([])
     const preferencias = ref([])
@@ -32,62 +34,94 @@ export function useApp() {
     ])
 
     const form = ref({
-        nombre: '',
-        codigo_operadora: '',
-        whatsapp: '',
-        lider_invitador: '',
-        otro_lider: '',
-        intereses: []
+        name: '',
+        email: '',
+        phone_number_operator_id: '',
+        phone_number: '',
+        agent_id: '',
+        agent_name: '',
+        ship_values_id: []
     })
 
     const enviando = ref(false)
     const registroExitoso = ref(false)
     const errorMensaje = ref('')
 
-    watch(() => form.value.lider_invitador, (nuevoValor) => {
+    watch(() => form.value.agent_id, (nuevoValor) => {
+
+        console.log(nuevoValor, 'nuevo valor del agente')
+
         if(nuevoValor !== 'Otro')
         {
-            form.value.otro_lider = ''
+            form.value.agent_name = ''
         }
     })
 
-    const cuposDisponibles = computed(() => {
+    const cuposDisponibles = computed(() =>
+    {
         const restantes = evento.value.max_ppl - evento.value.current_ppl
         return restantes > 0 ? restantes : 0
     })
 
-    const porcentajeOcupacion = computed(() => {
+    const porcentajeOcupacion = computed(() =>
+    {
         if (!evento.value.max_ppl) return 100
         const pct = Math.round((evento.value.current_ppl / evento.value.max_ppl) * 100)
         return pct > 100 ? 100 : pct
     })
 
-    const estaCerrado = computed(() => {
+    const estaCerrado = computed(() =>
+    {
         return !evento.value.open_service || cuposDisponibles.value === 0
     })
 
-    const heroStyle = computed(() => ({
-        backgroundImage: `linear-gradient(rgba(10, 25, 47, 0.82), rgba(10, 25, 47, 0.90)), url('${imagen_hero.value}')`
+    const heroStyle = computed(() => (
+    {
+        backgroundImage: `linear-gradient(rgba(10, 25, 47, 0.82), rgba(10, 25, 47, 0.90)), url('${imagenHero.value}')`
     }))
 
-    const enviarRegistro = async () => {
-        errorMensaje.value = ''
+    const enviarRegistro = async () =>
+    {
+        // errorMensaje.value = ''
 
-        if(form.value.lider_invitador === 'Otro' && !form.value.otro_lider.trim())
-        {
-            errorMensaje.value = 'Por favor indica el nombre del líder que te invitó.'
-            return
-        }
+        // if(form.value.agent_id === 'Otro' && !form.value.agent_name.trim())
+        // {
+        //     errorMensaje.value = 'Por favor indica el nombre del líder que te invitó.'
+        //     return
+        // }
 
-        enviando.value = true
+        // enviando.value = true
+        // disabledForm.value = true
+
+        console.log(form.value, 'datos del formulario')
+
+        let preferenciasLocal = preferencias.value.filter(item => item.check).map(item => item.id)
+
+
+        console.log(preferencias, 'datos de preferencias')
+        console.log(preferenciasLocal, 'datos de preferencias locales')
 
         try
         {
             // Listo para conectar con post('/api/registros', form.value)
-            await new Promise((resolve) => setTimeout(resolve, 500))
-            
-            evento.value.current_ppl += 1
-            registroExitoso.value = true
+            // await new Promise((resolve) => setTimeout(resolve, 500))
+
+            form.value.ship_values_id = preferenciasLocal
+
+            const response = await post(postApiUrl.value, form.value)
+            const ok = typeof response?.status === 'boolean' ? response.status : Boolean(response?.data)
+        
+            if(ok && response?.data)
+            {
+                console.log(response.data, 'respuesta del registro')
+                // evento.value.current_ppl += 1
+                registroExitoso.value = true
+            }
+            else
+            {
+                const code = response?.number_status ?? response?.status ?? 'desconocido'
+                errorCarga.value = `No se pudo cargar la información del evento (Error ${code}). Intenta recargar la página.`
+            }
         }
         catch(e)
         {
@@ -101,13 +135,19 @@ export function useApp() {
 
     const nuevoRegistro = () => {
         form.value = {
-            nombre: '',
-            codigo_operadora: '',
-            whatsapp: '',
-            lider_invitador: '',
-            otro_lider: '',
-            intereses: []
+            name: '',
+            email: '',
+            phone_number_operator_id: '',
+            phone_number: '',
+            agent_id: '',
+            agent_name: '',
+            ship_values_id: []
         }
+
+        preferencias.value.forEach((item, i) => {
+            item.check = false
+        })
+
         errorMensaje.value = ''
         registroExitoso.value = false
     }
@@ -117,17 +157,17 @@ export function useApp() {
         cargandoInicial.value = true
         errorCarga.value = ''
 
-        try {
-            const response = await get('/api/visitor/landing-page')
-
+        try
+        {
+            const response = await get(getApiUrl.value)
             const ok = typeof response?.status === 'boolean' ? response.status : Boolean(response?.data)
         
             if(ok && response?.data)
             {
-                evento.value = response.data.evento ?? null
-                operadoras.value = response.data.operadoras ?? []
-                ejecutivos.value = response.data.ejecutivos ?? []
-                preferencias.value = response.data.preferencias ?? []
+                evento.value = response.data.evento
+                operadoras.value = response.data.operadoras
+                ejecutivos.value = response.data.ejecutivos
+                preferencias.value = response.data.preferencias
             }
             else
             {
@@ -166,6 +206,7 @@ export function useApp() {
         heroStyle,
         cargandoInicial,
         errorCarga,
+        disabledForm,
         enviarRegistro,
         nuevoRegistro
     }
