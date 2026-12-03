@@ -9,11 +9,13 @@ export function useApp() {
     const cargandoInicial = ref(true)
     const disabledForm = ref(false)
     const errorCarga = ref('')
+    const visitorSaved = ref('')
     const evento = ref({})
     const imagenHero = ref('https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&w=1920&q=80')
     const operadoras = ref([])
     const ejecutivos = ref([])
     const preferencias = ref([])
+    const agentText = ref(false)
 
     const galeria = ref([
         {
@@ -40,6 +42,7 @@ export function useApp() {
         phone_number: '',
         agent_id: '',
         agent_name: '',
+        agent_text: false,
         ship_values_id: []
     })
 
@@ -47,13 +50,22 @@ export function useApp() {
     const registroExitoso = ref(false)
     const errorMensaje = ref('')
 
-    watch(() => form.value.agent_id, (nuevoValor) => {
+    watch(() => form.value.agent_id, (agent_id) => {
 
-        console.log(nuevoValor, 'nuevo valor del agente')
-
-        if(nuevoValor !== 'Otro')
+        if(agent_id)
         {
-            form.value.agent_name = ''
+            console.log(agent_id, 'nuevo valor del agente')
+
+            const ejecutivo = ejecutivos.value.find(item => item.id === agent_id)
+            if(ejecutivo.key !== null && ejecutivo.key === 'otro')
+            {
+                agentText.value = true
+            }
+            else
+            {
+                form.value.agent_name = ''
+                agentText.value = false
+            }
         }
     })
 
@@ -80,47 +92,34 @@ export function useApp() {
         backgroundImage: `linear-gradient(rgba(10, 25, 47, 0.82), rgba(10, 25, 47, 0.90)), url('${imagenHero.value}')`
     }))
 
-    const enviarRegistro = async () =>
+    const onSubmit = async () =>
     {
-        // errorMensaje.value = ''
-
-        // if(form.value.agent_id === 'Otro' && !form.value.agent_name.trim())
-        // {
-        //     errorMensaje.value = 'Por favor indica el nombre del líder que te invitó.'
-        //     return
-        // }
-
-        // enviando.value = true
-        // disabledForm.value = true
-
-        console.log(form.value, 'datos del formulario')
+        errorMensaje.value = ''
+        if(agentText.value && !form.value.agent_name.trim())
+        {
+            errorMensaje.value = 'Por favor indica el nombre del líder que te invitó.'
+            return
+        }
+        enviando.value = true
+        disabledForm.value = true
 
         let preferenciasLocal = preferencias.value.filter(item => item.check).map(item => item.id)
-
-
-        console.log(preferencias, 'datos de preferencias')
-        console.log(preferenciasLocal, 'datos de preferencias locales')
-
         try
         {
-            // Listo para conectar con post('/api/registros', form.value)
-            // await new Promise((resolve) => setTimeout(resolve, 500))
-
             form.value.ship_values_id = preferenciasLocal
+            form.value.agent_text = agentText.value
 
             const response = await post(postApiUrl.value, form.value)
             const ok = typeof response?.status === 'boolean' ? response.status : Boolean(response?.data)
-        
             if(ok && response?.data)
             {
-                console.log(response.data, 'respuesta del registro')
-                // evento.value.current_ppl += 1
                 registroExitoso.value = true
+                visitorSaved.value = response.data.visitor
             }
             else
             {
-                const code = response?.number_status ?? response?.status ?? 'desconocido'
-                errorCarga.value = `No se pudo cargar la información del evento (Error ${code}). Intenta recargar la página.`
+                // const code = response?.number_status ?? response?.status ?? 'desconocido'
+                errorMensaje.value = 'No se pudo completar tu registro. Intenta nuevamente.'
             }
         }
         catch(e)
@@ -129,11 +128,13 @@ export function useApp() {
         }
         finally
         {
+            disabledForm.value = false
             enviando.value = false
+            agentText.value = false
         }
     }
 
-    const nuevoRegistro = () => {
+    const newVisitorRegister = () => {
         form.value = {
             name: '',
             email: '',
@@ -141,6 +142,7 @@ export function useApp() {
             phone_number: '',
             agent_id: '',
             agent_name: '',
+            agent_text: false,
             ship_values_id: []
         }
 
@@ -149,7 +151,9 @@ export function useApp() {
         })
 
         errorMensaje.value = ''
+        agentText.value = false
         registroExitoso.value = false
+        disabledForm.value = false
     }
 
     const getStartDOM = async () =>
@@ -168,6 +172,8 @@ export function useApp() {
                 operadoras.value = response.data.operadoras
                 ejecutivos.value = response.data.ejecutivos
                 preferencias.value = response.data.preferencias
+
+                console.log(ejecutivos.value, 'ejecutivos')
             }
             else
             {
@@ -192,6 +198,7 @@ export function useApp() {
 
     return {
         evento,
+        visitorSaved,
         operadoras,
         ejecutivos,
         preferencias,
@@ -205,9 +212,10 @@ export function useApp() {
         estaCerrado,
         heroStyle,
         cargandoInicial,
+        agentText,
         errorCarga,
         disabledForm,
-        enviarRegistro,
-        nuevoRegistro
+        onSubmit,
+        newVisitorRegister
     }
 }

@@ -1,28 +1,3 @@
-<script setup>
-import { useApp } from './composables/useApp'
-
-const {
-  	evento,
-  	operadoras,
-  	ejecutivos,
-  	preferencias,
-  	galeria,
-  	form,
-  	enviando,
-  	registroExitoso,
-  	errorMensaje,
-  	cuposDisponibles,
-  	porcentajeOcupacion,
-  	estaCerrado,
-  	heroStyle,
-    cargandoInicial,
-    errorCarga,
-  	enviarRegistro,
-  	nuevoRegistro,
-	disabledForm
-} = useApp()
-</script>
-
 <template>
 	
 	<div v-if="cargandoInicial" class="loader-overlay d-flex flex-column align-items-center justify-content-center text-white">
@@ -147,13 +122,13 @@ const {
     	  	    	      		  	</div>
     	  	    	      		  	<h4 class="fw-bold text-navy">¡Acceso Presencial Confirmado!</h4>
     	  	    	      		  	<p class="small text-secondary mb-3">
-    	  	    	      		  	  	Gracias, <strong class="text-dark">{{ form.name }}</strong>. Tus datos ya quedaron registrados en nuestro sistema para la presentación.
+    	  	    	      		  	  	Gracias, <strong class="text-dark">{{ visitorSaved }}</strong>. Tus datos ya quedaron registrados en nuestro sistema para la presentación.
     	  	    	      		  	</p>
     	  	    	      		  	<div class="alert alert-light border text-start small text-muted mb-4">
     	  	    	      		  	  	<i class="fa-solid fa-circle-info text-navy me-1"></i>
     	  	    	      		  	  	Al llegar al salón, solo indica tu nombre en recepción para validar tu entrada.
     	  	    	      		  	</div>
-    	  	    	      		  	<button type="button" class="btn btn-outline-navy btn-sm fw-semibold" @click="nuevoRegistro">
+    	  	    	      		  	<button type="button" class="btn btn-outline-navy btn-sm fw-semibold" @click="newVisitorRegister">
     	  	    	      		  	  	Registrar a otro invitado
     	  	    	      		  	</button>
     	  	    	      		</div>
@@ -169,7 +144,7 @@ const {
     	  	    	        		  	</p>
     	  	    	        		</div>
 
-    	  	    	        		<form @submit.prevent="enviarRegistro">
+    	  	    	        		<form @submit.prevent="onSubmit">
     	  	    	        		  	<div class="mb-3">
     	  	    	        		  	  	<label for="nombre" class="form-label fw-semibold small">
     	  	    	        		  	    	Nombre y Apellido <span class="text-danger">*</span>
@@ -252,11 +227,10 @@ const {
     	  	    	        		  	  	  	<option v-for="(lider, i) in ejecutivos" :key="i" :value="lider.id">
     	  	    	        		  	  	  	  	{{ lider.name }}
     	  	    	        		  	  	  	</option>
-    	  	    	        		  	  	  	<option value="Otro">Otro</option>
     	  	    	        		  	  	</select>
     	  	    	        		  	</div>
 									
-    	  	    	        		  	<!-- <div v-if="form.agent_id === 'Otro'" class="mb-3">
+    	  	    	        		  	<div v-if="agentText" class="mb-3">
     	  	    	        		  	  	<label for="agent_name" class="form-label fw-semibold small">
     	  	    	        		  	  	  	Si te invitó otro líder, menciona su nombre <span class="text-danger">*</span>
     	  	    	        		  	  	</label>
@@ -266,10 +240,11 @@ const {
     	  	    	        		  	  	  	type="text"
     	  	    	        		  	  	  	class="form-control"
     	  	    	        		  	  	  	placeholder="Escribe el nombre del líder que te invitó"
+												:maxlength="50"
     	  	    	        		  	  	  	required
 												:disabled="disabledForm"
     	  	    	        		  	  	/>
-    	  	    	        		  	</div> -->
+    	  	    	        		  	</div>
 									
     	  	    	        		  	<div class="mb-4">
     	  	    	        		  	  	<label class="form-label fw-semibold small d-block mb-2">
@@ -408,3 +383,28 @@ const {
     	</footer>
   	</div>
 </template>
+<script setup>
+	import { useApp } from './composables/useApp'
+	const {
+	  	evento,
+		visitorSaved,
+	  	operadoras,
+	  	ejecutivos,
+	  	preferencias,
+	  	galeria,
+	  	form,
+	  	enviando,
+	  	registroExitoso,
+	  	errorMensaje,
+	  	cuposDisponibles,
+	  	porcentajeOcupacion,
+	  	estaCerrado,
+	  	heroStyle,
+	    cargandoInicial,
+		agentText,
+	    errorCarga,
+	  	onSubmit,
+	  	newVisitorRegister,
+		disabledForm
+	} = useApp()
+</script>
