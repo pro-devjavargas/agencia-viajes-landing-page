@@ -29,7 +29,7 @@
     	  	  	  	  	<small class="text-gold fw-normal d-none d-md-inline">| EVENTO PRESENCIAL</small>
     	  	  	  	</span>
     	  	  	</a>
-    	  	  	<a v-if="!estaCerrado" href="#registro" class="btn btn-outline-light btn-sm px-3 fw-semibold" v-html="'Asegurar Acceso'"/>
+    	  	  	<a v-if="!eventClose" href="#registro" class="btn btn-outline-light btn-sm px-3 fw-semibold" v-html="'Asegurar Acceso'"/>
     	  	</div>
     	</nav>
 
@@ -47,7 +47,7 @@
     	  	    	  	<p class="fs-5 fw-medium text-white mb-3" v-html="evento.prime_description"/>
     	  	    	  	<p class="text-light opacity-75 mb-4" v-html="evento.description"/>
 
-    	  	    	  	<div v-if="!estaCerrado" class="logistics-box rounded-3 p-4 mb-4">
+    	  	    	  	<div v-if="!eventClose" class="logistics-box rounded-3 p-4 mb-4">
     	  	    	  	  	<div class="d-flex align-items-start gap-3 mb-3">
     	  	    	  	  	  	<i class="fa-regular fa-calendar-days text-gold fs-5 mt-1"></i>
     	  	    	  	  	  	<div>
@@ -85,12 +85,12 @@
     	  	    	  	<div class="bg-white bg-opacity-10 rounded-3 p-3">
     	  	    	  	  	<div class="d-flex justify-content-between align-items-center small mb-2">
     	  	    	  	  	  	<span><i class="fa-solid fa-users me-1 text-gold"></i> Capacidad exclusiva del salón</span>
-    	  	    	  	  	  	<strong v-if="!estaCerrado" class="text-gold">
+    	  	    	  	  	  	<strong v-if="!eventClose" class="text-gold">
     	  	    	  	  	  	  	Quedan {{ cuposDisponibles }} cupos disponibles
     	  	    	  	  	  	</strong>
     	  	    	  	  	  	<strong v-else class="text-danger">Cupos agotados</strong>
     	  	    	  	  	</div>
-    	  	    	  	  	<div v-if="!estaCerrado" class="progress bg-white bg-opacity-25" style="height: 8px;">
+    	  	    	  	  	<div v-if="!eventClose" class="progress bg-white bg-opacity-25" style="height: 8px;">
     	  	    	  	  	  	<div
     	  	    	  	  	  	  	class="progress-bar bg-gold"
     	  	    	  	  	  	  	role="progressbar"
@@ -107,13 +107,13 @@
     	  	    	  	<div class="card border-0 shadow-lg rounded-4 form-card-gold text-dark">
     	  	    	    	<div class="card-body p-4">
 
-    	  	    	      		<div v-if="estaCerrado" class="text-center py-4">
+    	  	    	      		<div v-if="eventClose" class="text-center py-4">
     	  	    	      		  	<i class="fa-solid fa-calendar-xmark text-danger fs-1 mb-3"></i>
     	  	    	      		  	<h4 class="fw-bold text-navy">Registro Cerrado</h4>
     	  	    	      		  	<p class="small text-muted mb-0">{{ evento.close_message }}</p>
     	  	    	      		</div>
 							
-    	  	    	      		<div v-else-if="registroExitoso" class="text-center py-3">
+    	  	    	      		<div v-else-if="successStore" class="text-center py-3">
     	  	    	      		  	<div
     	  	    	      		  	  	class="rounded-circle bg-success bg-opacity-10 text-success d-inline-flex align-items-center justify-content-center mb-3"
     	  	    	      		  	  	style="width: 64px; height: 64px;"
@@ -224,8 +224,8 @@
 												:disabled="disabledForm"
     	  	    	        		  	  	>
     	  	    	        		  	  	  	<option value="" disabled>Selecciona una opción...</option>
-    	  	    	        		  	  	  	<option v-for="(lider, i) in ejecutivos" :key="i" :value="lider.id">
-    	  	    	        		  	  	  	  	{{ lider.name }}
+    	  	    	        		  	  	  	<option v-for="(agente, i) in agentes" :key="i" :value="agente.id">
+    	  	    	        		  	  	  	  	{{ agente.name }}
     	  	    	        		  	  	  	</option>
     	  	    	        		  	  	</select>
     	  	    	        		  	</div>
@@ -246,7 +246,7 @@
     	  	    	        		  	  	/>
     	  	    	        		  	</div>
 									
-    	  	    	        		  	<div class="mb-4">
+    	  	    	        		  	<div class="mb-4" v-if="preferencias.length">
     	  	    	        		  	  	<label class="form-label fw-semibold small d-block mb-2">
     	  	    	        		  	  	  	¿Qué es lo que más te llama la atención de asistir?
     	  	    	        		  	  	</label>
@@ -278,8 +278,8 @@
     	  	    	        		  	  	{{ errorMensaje }}
     	  	    	        		  	</div>
 									
-    	  	    	        		  	<button type="submit" class="btn btn-gold w-100 py-3 fw-bold" :disabled="enviando">
-    	  	    	        		  	  	<span v-if="enviando">PROCESANDO REGISTRO...</span>
+    	  	    	        		  	<button type="submit" class="btn btn-gold w-100 py-3 fw-bold" :disabled="sending">
+    	  	    	        		  	  	<span v-if="sending">PROCESANDO REGISTRO...</span>
     	  	    	        		  	  	<span v-else>
     	  	    	        		  	  	  	ASEGURAR MI ACCESO PRESENCIAL <i class="fa-solid fa-arrow-right ms-1"></i>
     	  	    	        		  	  	</span>
@@ -361,7 +361,7 @@
     	  	  	</div>
 			  
     	  	  	<div class="row g-4">
-    	  	  	  	<div v-for="item in galeria" :key="item.id" class="col-md-4">
+    	  	  	  	<div v-for="item in galery" :key="item.id" class="col-md-4">
     	  	  	  	  	<div class="gallery-card position-relative rounded-3 overflow-hidden shadow-sm">
     	  	  	  	  	  	<img :src="item.imagen" :alt="item.titulo" class="w-100 h-100 object-fit-cover" />
     	  	  	  	  	  	<div class="gallery-overlay position-absolute bottom-0 start-0 end-0 p-3 text-white small fw-medium">
@@ -389,16 +389,16 @@
 	  	evento,
 		visitorSaved,
 	  	operadoras,
-	  	ejecutivos,
+	  	agentes,
 	  	preferencias,
-	  	galeria,
+	  	galery,
 	  	form,
-	  	enviando,
-	  	registroExitoso,
+	  	sending,
+	  	successStore,
 	  	errorMensaje,
 	  	cuposDisponibles,
 	  	porcentajeOcupacion,
-	  	estaCerrado,
+	  	eventClose,
 	  	heroStyle,
 	    cargandoInicial,
 		agentText,

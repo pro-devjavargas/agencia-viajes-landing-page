@@ -1,9 +1,9 @@
 import { ref, onMounted, computed, watch, nextTick } from 'vue'
 import { useApi } from './useApi'
 
-export function useApp() {
+export function useApp()
+{
     const { get, post } = useApi()
-
     const getApiUrl = ref('/api/visitor/landing-page')
     const postApiUrl = ref('/api/visitor/register')
     const cargandoInicial = ref(true)
@@ -13,11 +13,11 @@ export function useApp() {
     const evento = ref({})
     const imagenHero = ref('https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&w=1920&q=80')
     const operadoras = ref([])
-    const ejecutivos = ref([])
+    const agentes = ref([])
     const preferencias = ref([])
     const agentText = ref(false)
 
-    const galeria = ref([
+    const galery = ref([
         {
             id: 1,
             imagen: 'https://images.unsplash.com/photo-1599640842225-85d111c60e6b?auto=format&fit=crop&w=800&q=80',
@@ -46,18 +46,16 @@ export function useApp() {
         ship_values_id: []
     })
 
-    const enviando = ref(false)
-    const registroExitoso = ref(false)
+    const sending = ref(false)
+    const successStore = ref(false)
     const errorMensaje = ref('')
 
     watch(() => form.value.agent_id, (agent_id) => {
 
         if(agent_id)
         {
-            console.log(agent_id, 'nuevo valor del agente')
-
-            const ejecutivo = ejecutivos.value.find(item => item.id === agent_id)
-            if(ejecutivo.key !== null && ejecutivo.key === 'otro')
+            const agente = agentes.value.find(item => item.id === agent_id)
+            if(agente.key !== null && agente.key === 'otro')
             {
                 agentText.value = true
             }
@@ -82,7 +80,7 @@ export function useApp() {
         return pct > 100 ? 100 : pct
     })
 
-    const estaCerrado = computed(() =>
+    const eventClose = computed(() =>
     {
         return !evento.value.open_service || cuposDisponibles.value === 0
     })
@@ -100,10 +98,11 @@ export function useApp() {
             errorMensaje.value = 'Por favor indica el nombre del líder que te invitó.'
             return
         }
-        enviando.value = true
+        sending.value = true
         disabledForm.value = true
 
         let preferenciasLocal = preferencias.value.filter(item => item.check).map(item => item.id)
+        
         try
         {
             form.value.ship_values_id = preferenciasLocal
@@ -113,7 +112,7 @@ export function useApp() {
             const ok = typeof response?.status === 'boolean' ? response.status : Boolean(response?.data)
             if(ok && response?.data)
             {
-                registroExitoso.value = true
+                successStore.value = true
                 visitorSaved.value = response.data.visitor
             }
             else
@@ -129,7 +128,7 @@ export function useApp() {
         finally
         {
             disabledForm.value = false
-            enviando.value = false
+            sending.value = false
             agentText.value = false
         }
     }
@@ -152,7 +151,7 @@ export function useApp() {
 
         errorMensaje.value = ''
         agentText.value = false
-        registroExitoso.value = false
+        successStore.value = false
         disabledForm.value = false
     }
 
@@ -170,10 +169,8 @@ export function useApp() {
             {
                 evento.value = response.data.evento
                 operadoras.value = response.data.operadoras
-                ejecutivos.value = response.data.ejecutivos
+                agentes.value = response.data.agentes
                 preferencias.value = response.data.preferencias
-
-                console.log(ejecutivos.value, 'ejecutivos')
             }
             else
             {
@@ -200,16 +197,16 @@ export function useApp() {
         evento,
         visitorSaved,
         operadoras,
-        ejecutivos,
+        agentes,
         preferencias,
-        galeria,
+        galery,
         form,
-        enviando,
-        registroExitoso,
+        sending,
+        successStore,
         errorMensaje,
         cuposDisponibles,
         porcentajeOcupacion,
-        estaCerrado,
+        eventClose,
         heroStyle,
         cargandoInicial,
         agentText,
