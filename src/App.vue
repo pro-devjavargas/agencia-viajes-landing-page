@@ -69,12 +69,7 @@
     	  	    	  	  	  	<div>
     	  	    	  	  	  	  	<small class="text-uppercase text-light opacity-50 d-block fw-semibold">Lugar de Encuentro</small>
     	  	    	  	  	  	  	<span class="fw-semibold fs-6 d-block" v-html="evento.place"/>
-    	  	    	  	  	  	  	<a
-    	  	    	  	  	  	  	  	:href="evento.url_map"
-    	  	    	  	  	  	  	  	target="_blank"
-    	  	    	  	  	  	  	  	rel="noopener"
-    	  	    	  	  	  	  	  	class="link-gold small text-decoration-none mt-1 d-inline-block"
-    	  	    	  	  	  	  	>
+    	  	    	  	  	  	  	<a :href="evento.url_map" target="_blank" rel="noopener" class="link-gold small text-decoration-none mt-1 d-inline-block">
     	  	    	  	  	  	  	  	Ver ubicación en mapa
 										<i class="fa-solid fa-arrow-up-right-from-square ms-1"/>
     	  	    	  	  	  	  	</a>
@@ -91,14 +86,7 @@
     	  	    	  	  	  	<strong v-else class="text-danger">Cupos agotados</strong>
     	  	    	  	  	</div>
     	  	    	  	  	<div v-if="!eventClose" class="progress bg-white bg-opacity-25" style="height: 8px;">
-    	  	    	  	  	  	<div
-    	  	    	  	  	  	  	class="progress-bar bg-gold"
-    	  	    	  	  	  	  	role="progressbar"
-    	  	    	  	  	  	  	:style="{ width: porcentajeOcupacion + '%' }"
-    	  	    	  	  	  	  	:aria-valuenow="porcentajeOcupacion"
-    	  	    	  	  	  	  	aria-valuemin="0"
-    	  	    	  	  	  	  	aria-valuemax="100"
-    	  	    	  	  	  	></div>
+    	  	    	  	  	  	<div class="progress-bar bg-gold" role="progressbar" :style="{ width: porcentajeOcupacion + '%' }" :aria-valuenow="porcentajeOcupacion" aria-valuemin="0" aria-valuemax="100"/>
     	  	    	  	  	</div>
     	  	    	  	</div>
     	  	    	</div>
@@ -114,10 +102,7 @@
     	  	    	      		</div>
 							
     	  	    	      		<div v-else-if="successStore" class="text-center py-3">
-    	  	    	      		  	<div
-    	  	    	      		  	  	class="rounded-circle bg-success bg-opacity-10 text-success d-inline-flex align-items-center justify-content-center mb-3"
-    	  	    	      		  	  	style="width: 64px; height: 64px;"
-    	  	    	      		  	>
+    	  	    	      		  	<div class="rounded-circle bg-success bg-opacity-10 text-success d-inline-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px;">
     	  	    	      		  	  	<i class="fa-solid fa-check fs-2"></i>
     	  	    	      		  	</div>
     	  	    	      		  	<h4 class="fw-bold text-navy">¡Acceso Presencial Confirmado!</h4>
@@ -149,32 +134,14 @@
     	  	    	        		  	  	<label for="nombre" class="form-label fw-semibold small">
     	  	    	        		  	    	Nombre y Apellido <span class="text-danger">*</span>
     	  	    	        		  	  	</label>
-    	  	    	        		  	  	<input
-    	  	    	        		  	  	  	id="nombre"
-    	  	    	        		  	  	  	v-model.trim="form.name"
-    	  	    	        		  	  	  	type="text"
-    	  	    	        		  	  	  	class="form-control"
-    	  	    	        		  	  	  	placeholder="Ej. John Doe"
-												:maxlength="50"
-    	  	    	        		  	  	  	required
-												:disabled="disabledForm"
-    	  	    	        		  	  	/>
+    	  	    	        		  	  	<input id="nombre" v-model.trim="form.name" type="text" class="form-control" placeholder="Ej. John Doe" :maxlength="50" required :disabled="disabledForm"/>
     	  	    	        		  	</div>
 
     	  	    	        		  	<div class="mb-3">
     	  	    	        		  	  	<label for="email" class="form-label fw-semibold small">
     	  	    	        		  	    	Email <span class="text-danger">*</span>
     	  	    	        		  	  	</label>
-    	  	    	        		  	  	<input
-    	  	    	        		  	  	  	id="email"
-    	  	    	        		  	  	  	v-model.trim="form.email"
-    	  	    	        		  	  	  	type="email"
-    	  	    	        		  	  	  	class="form-control"
-    	  	    	        		  	  	  	placeholder="Ej. john.doe@example.com"
-												:maxlength="50"
-    	  	    	        		  	  	  	required
-												:disabled="disabledForm"
-    	  	    	        		  	  	/>
+    	  	    	        		  	  	<input id="email" v-model.trim="form.email" type="email" class="form-control" placeholder="Ej. john.doe@example.com" :maxlength="50" required :disabled="disabledForm"/>
     	  	    	        		  	</div>
 
 										<div class="mb-3">
@@ -183,32 +150,14 @@
 										  	</label>
 										  
 										  	<div class="input-group">
-										  	  	<select
-										  	  	  	id="codigo_operadora"
-										  	  	  	class="form-select"
-										  	  	  	style="max-width: 110px;"
-    	  	    	        		  	  	  		v-model.trim="form.phone_number_operator_id"
-										  	  	  	aria-label="Código de operadora"
-										  	  	  	required
-													:disabled="disabledForm"
-										  	  	>
+										  	  	<select id="codigo_operadora" class="form-select" style="max-width: 110px;" v-model.trim="form.phone_number_operator_id" aria-label="Código de operadora" required :disabled="disabledForm">
 										  	  	  	<option value="" selected disabled>Cód.</option>
     	  	    	        		  	  	  		<option v-for="(code, i) in operadoras" :key="i" :value="code.id">
     	  	    	        		  	  	  		  	{{ code.name }}
     	  	    	        		  	  	  		</option>
 										  	  	</select>
 											  
-										  	  	<input
-										  	  	  	id="whatsapp"
-										  	  	  	type="tel"
-										  	  	  	class="form-control"
-										  	  	  	placeholder="Ej. 555 6677"
-    	  	    	        		  	  	  		v-model.trim="form.phone_number"
-													:minlength="7"
-													:maxlength="7"
-										  	  	  	required
-													:disabled="disabledForm"
-										  	  	/>
+										  	  	<input id="whatsapp" type="tel" class="form-control" placeholder="Ej. 555 6677" v-model.trim="form.phone_number" :minlength="7" :maxlength="7" required :disabled="disabledForm"/>
 										  	</div>
 										</div>
 									
@@ -216,16 +165,13 @@
     	  	    	        		  	  	<label for="agent_id" class="form-label fw-semibold small">
     	  	    	        		  	  	  	¿Quién te invitó a esta presentación? <span class="text-danger">*</span>
     	  	    	        		  	  	</label>
-    	  	    	        		  	  	<select
-    	  	    	        		  	  	  	id="agent_id"
-    	  	    	        		  	  	  	v-model="form.agent_id"
-    	  	    	        		  	  	  	class="form-select"
-    	  	    	        		  	  	  	required
-												:disabled="disabledForm"
-    	  	    	        		  	  	>
+    	  	    	        		  	  	<select id="agent_id" v-model="form.agent_id" class="form-select" required :disabled="disabledForm">
     	  	    	        		  	  	  	<option value="" disabled>Selecciona una opción...</option>
     	  	    	        		  	  	  	<option v-for="(agente, i) in agentes" :key="i" :value="agente.id">
     	  	    	        		  	  	  	  	{{ agente.name }}
+    	  	    	        		  	  	  	</option>
+    	  	    	        		  	  	  	<option :value="'otro'">
+    	  	    	        		  	  	  	  	Otro
     	  	    	        		  	  	  	</option>
     	  	    	        		  	  	</select>
     	  	    	        		  	</div>
@@ -234,16 +180,7 @@
     	  	    	        		  	  	<label for="agent_name" class="form-label fw-semibold small">
     	  	    	        		  	  	  	Si te invitó otro líder, menciona su nombre <span class="text-danger">*</span>
     	  	    	        		  	  	</label>
-    	  	    	        		  	  	<input
-    	  	    	        		  	  	  	id="agent_name"
-    	  	    	        		  	  	  	v-model.trim="form.agent_name"
-    	  	    	        		  	  	  	type="text"
-    	  	    	        		  	  	  	class="form-control"
-    	  	    	        		  	  	  	placeholder="Escribe el nombre del líder que te invitó"
-												:maxlength="50"
-    	  	    	        		  	  	  	required
-												:disabled="disabledForm"
-    	  	    	        		  	  	/>
+    	  	    	        		  	  	<input id="agent_name" v-model.trim="form.agent_name" type="text" class="form-control" placeholder="Escribe el nombre del líder que te invitó" :maxlength="50" required :disabled="disabledForm"/>
     	  	    	        		  	</div>
 									
     	  	    	        		  	<div class="mb-4" v-if="preferencias.length">
@@ -252,20 +189,8 @@
     	  	    	        		  	  	</label>
 										
     	  	    	        		  	  	<div class="d-flex flex-column gap-2">
-    	  	    	        		  	  	  	<label
-    	  	    	        		  	  	  	  	v-for="preferencia in preferencias"
-    	  	    	        		  	  	  	  	:key="preferencia.id"
-    	  	    	        		  	  	  	  	class="interest-option border rounded-3 p-2 px-3 d-flex align-items-start gap-2 mb-0"
-    	  	    	        		  	  	  	  	:for="preferencia.id"
-    	  	    	        		  	  	  	>
-    	  	    	        		  	  	  	  	<input
-    	  	    	        		  	  	  	  	  	:id="preferencia.id"
-    	  	    	        		  	  	  	  	  	v-model="preferencia.check"
-    	  	    	        		  	  	  	  	  	class="form-check-input mt-1 flex-shrink-0"
-    	  	    	        		  	  	  	  	  	type="checkbox"
-    	  	    	        		  	  	  	  	  	:value="preferencia.id"
-														:disabled="disabledForm"
-    	  	    	        		  	  	  	  	/>
+    	  	    	        		  	  	  	<label v-for="preferencia in preferencias" :key="preferencia.id" class="interest-option border rounded-3 p-2 px-3 d-flex align-items-start gap-2 mb-0" :for="preferencia.id">
+    	  	    	        		  	  	  	  	<input :id="preferencia.id" v-model="preferencia.check" class="form-check-input mt-1 flex-shrink-0" type="checkbox" :value="preferencia.id" :disabled="disabledForm"/>
     	  	    	        		  	  	  	  	<span class="small">
     	  	    	        		  	  	  	  	  	<!-- <i :class="[preferencia.icono, 'text-navy me-1']"></i> -->
     	  	    	        		  	  	  	  	  	{{ preferencia.name }}

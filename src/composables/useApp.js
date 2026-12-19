@@ -50,12 +50,11 @@ export function useApp()
     const successStore = ref(false)
     const errorMensaje = ref('')
 
-    watch(() => form.value.agent_id, (agent_id) => {
-
+    watch(() => form.value.agent_id, (agent_id) =>
+    {
         if(agent_id)
         {
-            const agente = agentes.value.find(item => item.id === agent_id)
-            if(agente.key !== null && agente.key === 'otro')
+            if(agent_id === 'otro')
             {
                 agentText.value = true
             }
@@ -107,6 +106,9 @@ export function useApp()
         {
             form.value.ship_values_id = preferenciasLocal
             form.value.agent_text = agentText.value
+
+            if(form.value.agent_text)
+                form.value.agent_id = null
 
             const response = await post(postApiUrl.value, form.value)
             const ok = typeof response?.status === 'boolean' ? response.status : Boolean(response?.data)
